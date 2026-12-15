@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFF7EA">
+<title>Pedidos · Rincón 3D & Láser</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#FFF7EA; --papel:#fff; --tinta:#2A1B4D; --suave:#6B5B8A; --linea:#E6DAF2;
+  --marca:#6C3FE0; --hacer:#FFC400; --hacer-fondo:#FFF1BF;
+  --cobrar:#E8590C; --pagado:#0F9D58; --pagado-fondo:#D4F5E3; --gasto:#E0245E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 18px/1.4 Figtree,system-ui,sans-serif}
+h1,h2{font-family:"Fredoka",system-ui,sans-serif;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:26px;font-weight:800}
+.btn{border:2px solid var(--linea);background:var(--papel);padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;font-size:16px}
+.btn:hover{border-color:var(--marca)}
+.btn.marca{background:var(--marca);border-color:var(--marca);color:#fff}
+.caja{background:var(--papel);border:2px solid var(--linea);border-radius:16px;padding:16px;margin-bottom:18px}
+.caja h2{font-size:22px;margin-bottom:10px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tipo button{border:2px solid var(--linea);background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;font-size:16px;cursor:pointer}
+.tipo button.on{background:var(--marca);border-color:var(--marca);color:#fff}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:16px}
+input,textarea{width:100%;border:2px solid var(--linea);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.fila{display:flex;gap:10px}.fila>div{flex:1}
+.fila>div.c{flex:0 0 110px}
+#enviar{width:100%;margin-top:14px;font-size:19px;padding:13px}
+.ped{border:2px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fff}
+.ped .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ped .n{font-weight:700;word-break:break-word}
+.ped .s{color:var(--suave);font-size:15px;white-space:pre-wrap;margin-top:2px}
+.est{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.e-Pendiente{background:var(--hacer-fondo);color:#2B2200}
+.e-Aceptado{background:#FDE9DC;color:#9a4a12}
+.e-Listo{background:#E0ECFF;color:#1f4fa8}
+.e-Entregado{background:var(--pagado-fondo);color:#0b6b3b}
+.peq{border:0;background:none;color:var(--suave);cursor:pointer;font-size:15px;padding:8px 0 0;text-decoration:underline}
+.peq:hover{color:var(--gasto)}
+.nada{color:var(--suave);text-align:center;padding:10px}
+#catSec[hidden]{display:none}
+.catalogo{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.prod{border:2px solid var(--linea);border-radius:12px;padding:8px;text-align:center;background:#fff}
+.prod.on{border-color:var(--marca);background:#F4EEFF}
+.prod img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;display:block}
+.prod .pn{font-weight:700;font-size:16px;margin:6px 0;word-break:break-word}
+.qty{display:flex;align-items:center;justify-content:center;gap:12px}
+.qty button{width:42px;height:42px;border-radius:50%;border:2px solid var(--linea);background:#fff;font-size:24px;font-weight:700;cursor:pointer;line-height:1}
+.qty button:hover{border-color:var(--marca)}
+.qty b{min-width:24px;font-size:20px}
+.ayuda{color:var(--suave);font-size:15px;margin:0 0 10px}
+#login{position:fixed;inset:0;background:var(--fondo);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+#login[hidden]{display:none}
+#login .caja{max-width:360px;width:100%;margin:0;text-align:center}
+#login input{margin-bottom:10px}
+#loginMsg{color:var(--gasto);min-height:22px;margin-bottom:6px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--tinta);color:#fff;padding:12px 20px;border-radius:12px;opacity:0;transition:.25s;z-index:40;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="login"><div class="caja">
+  <h2>🏪 Pedidos al Rincón 3D &amp; Láser</h2>
+  <p style="color:var(--suave);margin:8px 0 14px">Entra con el correo y la contraseña que te hemos dado.</p>
+  <input id="lgMail" type="email" placeholder="Correo" autocomplete="username">
+  <input id="lgPass" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <div id="loginMsg"></div>
+  <button class="btn marca" id="lgEntrar" style="width:100%">Entrar</button>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <h1>🏪 Pedidos · Rincón 3D &amp; Láser</h1>
+    <button class="btn" id="btnSalir" hidden>Salir</button>
+  </header>
+
+  <section class="caja">
+    <h2>＋ Nuevo pedido</h2>
+    <div class="tipo">
+      <button type="button" id="tCliente" class="on">👤 Para un cliente</button>
+      <button type="button" id="tEstanco">🏪 Para tener en el estanco</button>
+    </div>
+
+    <div id="bloqueCliente">
+      <label for="fCliente">Nombre del cliente</label>
+      <input id="fCliente" placeholder="Ej. Ana García" autocomplete="off">
+      <label for="fTel">Teléfono del cliente</label>
+      <input id="fTel" type="tel" inputmode="tel" placeholder="Ej. 600 123 456" autocomplete="off">
+    </div>
+
+    <div id="catSec" hidden>
+      <label>¿Qué piden? Toca la foto o el + para elegir</label>
+      <div class="catalogo" id="catalogo"></div>
+    </div>
+
+    <label for="fProducto" id="lblOtro">¿Algo que no esté en las fotos? Escríbelo aquí</label>
+    <input id="fProducto" placeholder="Ej. 3 llaveros azules" autocomplete="off">
+
+    <label for="fNotas">Detalles (nombres, colores, para cuándo…)</label>
+    <textarea id="fNotas" placeholder="Ej. Nombre: Lucas · color azul · lo quiere para el sábado"></textarea>
+
+    <button class="btn marca" id="enviar">Enviar pedido</button>
+  </section>
+
+  <section class="caja">
+    <h2>Mis pedidos</h2>
+    <div id="lista"><div class="nada">Cargando…</div></div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+/* ====== Mismo proyecto de Firebase que tu app de clientes ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAukkMTzqT-nXKae-rn7HOj2p7k4z2C8ck",
+  authDomain: "clientes-739cc.firebaseapp.com",
+  projectId: "clientes-739cc",
+  storageBucket: "clientes-739cc.firebasestorage.app",
+  messagingSenderId: "340985540882",
+  appId: "1:340985540882:web:217c51a3c4d5cf1a9003cb"
+};
+const V='10.12.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+
+const TEXTO_ESTADO={Pendiente:'⏳ Recibido',Aceptado:'🔨 En marcha',Listo:'📦 Listo para recoger',Entregado:'✅ Entregado'};
+let tipo='cliente',catL=[],sel={};
+
+(async function main(){
+  let A,F,initializeApp;
+  try{
+    [A,F]=await Promise.all([import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+    ({initializeApp}=await import(G+'firebase-app.js'));
+  }catch(e){$('loginMsg').textContent='Sin conexión. Inténtalo de nuevo.';return}
+  const app=initializeApp(firebaseConfig);
+  const auth=A.getAuth(app),db=F.getFirestore(app);
+  let user=null,unsub=null;
+
+  function setTipo(t){
+    tipo=t;
+    $('tCliente').classList.toggle('on',t==='cliente');
+    $('tEstanco').classList.toggle('on',t==='estanco');
+    $('bloqueCliente').hidden=t==='estanco';
+  }
+  $('tCliente').onclick=()=>setTipo('cliente');
+  $('tEstanco').onclick=()=>setTipo('estanco');
+
+  function renderCat(){
+    $('catSec').hidden=!catL.length;
+    $('lblOtro').textContent=catL.length?'¿Algo que no esté en las fotos? Escríbelo aquí':'¿Qué piden?';
+    $('catalogo').innerHTML=catL.map(c=>{const q=sel[c.id]||0;
+      return `<div class="prod ${q?'on':''}"><img src="${c.foto}" alt="${esc(c.nombre)}" data-mas="${c.id}"><div class="pn">${esc(c.nombre)}</div>
+      <div class="qty"><button type="button" data-menos="${c.id}" aria-label="Quitar uno">−</button><b>${q}</b><button type="button" data-mas="${c.id}" aria-label="Añadir uno">+</button></div></div>`}).join('');
+  }
+  $('catalogo').addEventListener('click',e=>{
+    const m=e.target.closest('[data-mas]'),n=e.target.closest('[data-menos]');
+    if(m){const id=m.dataset.mas;sel[id]=Math.min(99,(sel[id]||0)+1);renderCat()}
+    else if(n){const id=n.dataset.menos;sel[id]=Math.max(0,(sel[id]||0)-1);renderCat()}
+  });
+  function escucharCat(){
+    F.onSnapshot(F.collection(db,'catalogo_estanco'),sn=>{
+      catL=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.creado||0)-(b.creado||0));
+      Object.keys(sel).forEach(id=>{if(!catL.some(c=>c.id===id))delete sel[id]});
+      renderCat();
+    },()=>{});
+  }
+
+  function pintar(l){
+    l.sort((a,b)=>(b.creado||0)-(a.creado||0));
+    $('lista').innerHTML=l.length?l.slice(0,60).map(x=>`<div class="ped">
+      <div class="t"><div class="n">${x.tipo==='estanco'?'🏪 Para el estanco':'👤 '+esc(x.cliente||'')}</div><span class="est e-${esc(x.estado)}">${TEXTO_ESTADO[x.estado]||esc(x.estado)}</span></div>
+      <div><b>${esc(x.producto||'')}</b>${x.cantidad?' × '+esc(x.cantidad):''}</div>
+      ${x.notas?`<div class="s">${esc(x.notas)}</div>`:''}
+      ${x.tel?`<div class="s">📞 ${esc(x.tel)}</div>`:''}
+      <div class="s">${esc(x.fecha||'')}</div>
+      ${x.estado==='Pendiente'?`<button class="peq" data-borrar="${x.id}">Cancelar pedido</button>`:''}
+    </div>`).join(''):'<div class="nada">Todavía no hay pedidos.</div>';
+  }
+
+  function escuchar(){
+    if(unsub)unsub();
+    const q=F.query(F.collection(db,'pedidos_estanco'),F.where('autor','==',user.uid));
+    unsub=F.onSnapshot(q,sn=>pintar(sn.docs.map(d=>({id:d.id,...d.data()}))),
+      ()=>{$('lista').innerHTML='<div class="nada">⚠️ No se pueden cargar los pedidos. Avisa a Rincón 3D &amp; Láser.</div>'});
+  }
+
+  $('lista').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-borrar]');if(!b)return;
+    if(!confirm('¿Cancelar este pedido?'))return;
+    try{await F.deleteDoc(F.doc(db,'pedidos_estanco',b.dataset.borrar));toast('Pedido cancelado')}
+    catch(err){toast('No se pudo cancelar (puede que ya esté aceptado)')}
+  });
+
+  $('enviar').onclick=async()=>{
+    const otro=$('fProducto').value.trim();
+    const items=Object.entries(sel).filter(([,q])=>q>0).map(([id,q])=>{const c=catL.find(z=>z.id===id);return{id,nombre:c?c.nombre:'',cantidad:q}});
+    const producto=[...items.map(i=>i.cantidad+' × '+i.nombre),...(otro?[otro]:[])].join(', ');
+    const cliente=$('fCliente').value.trim(),tel=$('fTel').value.trim();
+    if(!producto){toast('Elige algo de las fotos o escribe qué piden');return}
+    if(tipo==='cliente'&&!cliente){toast('Escribe el nombre del cliente');$('fCliente').focus();return}
+    const btn=$('enviar');btn.disabled=true;
+    try{
+      await F.addDoc(F.collection(db,'pedidos_estanco'),{
+        autor:user.uid,autorMail:user.email||'',
+        fecha:new Date().toISOString().slice(0,10),creado:Date.now(),
+        tipo,cliente:tipo==='cliente'?cliente:'',tel:tipo==='cliente'?tel:'',
+        producto,items,cantidad:'',
+        notas:$('fNotas').value.trim(),estado:'Pendiente',pasado:false
+      });
+      $('fCliente').value='';$('fTel').value='';$('fProducto').value='';$('fNotas').value='';sel={};renderCat();
+      toast('✅ Pedido enviado');
+    }catch(err){toast('No se pudo enviar. Revisa la conexión.')}
+    btn.disabled=false;
+  };
+
+  async function login(){
+    $('loginMsg').textContent='';
+    try{await A.signInWithEmailAndPassword(auth,$('lgMail').value.trim(),$('lgPass').value)}
+    catch(e){$('loginMsg').textContent='Correo o contraseña incorrectos'}
+  }
+  $('lgEntrar').onclick=login;
+  $('lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+  $('btnSalir').onclick=async()=>{if(unsub)unsub();await A.signOut(auth);location.reload()};
+
+  A.onAuthStateChanged(auth,u=>{
+    user=u;
+    if(u){$('login').hidden=true;$('btnSalir').hidden=false;escuchar();escucharCat()}
+    else{$('login').hidden=false;$('btnSalir').hidden=true}
+  });
+})();
+</script>
+</body>
+</html>
